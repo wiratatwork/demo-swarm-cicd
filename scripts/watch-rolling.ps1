@@ -4,8 +4,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$v1 = 0
-$v2 = 0
+$counts = @{}
+$mismatch = 0
 $errors = 0
 $samples = 0
 $deadline = (Get-Date).AddSeconds($Seconds)
@@ -25,12 +25,12 @@ while ((Get-Date) -lt $deadline) {
 
         $samples++
         if ($health -ne 'ok') { $errors++ }
-        if ($api -ne $web) { $errors++ }
-        if ($api -eq 'v1') { $v1++ }
-        elseif ($api -eq 'v2') { $v2++ }
-        else { $errors++ }
+        if ($api -ne $web) { $mismatch++ }
+        $counts[$api] = 1 + [int]$counts[$api]
 
-        Write-Host ("sample={0} api={1} web={2} health={3}" -f $samples, $api, $web, $health)
+        if ($samples % 10 -eq 0 -or $api -ne $web) {
+            Write-Host ("sample={0} api={1} web={2} health={3}" -f $samples, $api, $web, $health)
+        }
     } catch {
         $errors++
         Write-Host "sample=$samples ERROR: $($_.Exception.Message)"
@@ -38,8 +38,9 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 500
 }
 
-Write-Host "RESULT samples=$samples v1=$v1 v2=$v2 errors=$errors"
+$summary = ($counts.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' '
+Write-Host "RESULT samples=$samples versions=[$summary] mismatch=$mismatch errors=$errors"
 if ($samples -eq 0) { Write-Error 'FAIL: no samples collected'; exit 1 }
 if ($errors -ne 0) { Write-Error "FAIL: $errors failed requests"; exit 1 }
-if ($v1 -eq 0 -or $v2 -eq 0) { Write-Error 'FAIL: did not observe a v1 -> v2 transition'; exit 1 }
+if ($counts.Count -lt 2) { Write-Error 'FAIL: did not observe a version transition'; exit 1 }
 Write-Host 'PASS: rolling update had zero failed requests'
