@@ -7,7 +7,7 @@ jobs:
             scm {
               git {
                 remote { url('file:///repo') }
-                branch('*/master')
+                branch('*/main')
               }
             }
             scriptPath('Jenkinsfile')
