@@ -1,0 +1,61 @@
+services:
+  dind:
+    image: docker:dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    command: ["dockerd", "--host=tcp://0.0.0.0:2375", "--insecure-registry=registry:5000"]
+    volumes:
+      - "D:/demo swarm-cicd:/repo"
+    networks:
+      - cicd-net
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+    networks:
+      - cicd-net
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-net
+
+  jenkins:
+    build:
+      context: ./jenkins
+    image: demo-jenkins:local
+    user: root
+    ports:
+      - "8081:8080"
+    volumes:
+      - "D:/demo swarm-cicd:/repo"
+      - "//var/run/docker.sock:/var/run/host.sock"
+      - "jenkins_home:/var/jenkins_home"
+      - "./jenkins/casc.yaml:/var/jenkins_config/casc.yaml:ro"
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      DOCKER_HOST: "tcp://dind:2375"
+      CASC_JENKINS_CONFIG: "/var/jenkins_config/casc.yaml"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - dind
+      - registry
+    networks:
+      - cicd-net
+
+volumes:
+  pgdata:
+  jenkins_home:
+
+networks:
+  cicd-net:
+  app-net:
+    external: true

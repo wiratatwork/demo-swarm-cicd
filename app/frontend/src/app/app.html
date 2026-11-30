@@ -1,0 +1,27 @@
+<main class="panel">
+  <h1>Zero-Downtime Swarm Demo</h1>
+
+  <div class="row">
+    <span class="label">Web version</span>
+    <span class="value badge">{{ webVersion() }}</span>
+  </div>
+  <div class="row">
+    <span class="label">API version</span>
+    <span class="value badge">{{ apiVersion() }}</span>
+  </div>
+  <div class="row">
+    <span class="label">API health</span>
+    <span class="value" [class.ok]="apiHealth() === 'ok'" [class.bad]="apiHealth() === 'error'">{{ apiHealth() }}</span>
+  </div>
+
+  <h2>Deploy history</h2>
+  <ul class="history">
+    @for (entry of deploys(); track entry) {
+      <li>{{ entry }}</li>
+    } @empty {
+      <li>Loading...</li>
+    }
+  </ul>
+
+  <p class="hint">Watch the badge change during a rolling update without a single failed request.</p>
+</main>

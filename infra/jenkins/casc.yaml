@@ -1,0 +1,23 @@
+jobs:
+  - script: |
+      pipelineJob('demo-pipeline') {
+        description('Build, test and deploy the Swarm demo from file:///repo')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///repo') }
+                branch('*/master')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        parameters {
+          choiceParam('ACTION', ['deploy', 'rollback'], 'deploy or rollback')
+          booleanParam('BROKEN', false, 'build a crashing version')
+        }
+        triggers {
+          scm('H/1 * * * *')
+        }
+      }

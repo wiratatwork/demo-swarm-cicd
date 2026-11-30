@@ -1,0 +1,51 @@
+services:
+  demo_web:
+    image: localhost:5000/web:v1
+    ports:
+      - "8080:80"
+    networks:
+      - app-net
+    replicas: 3
+    update_config:
+      parallelism: 1
+      delay: 5s
+      order: start-first
+      failure_action: pause
+    restart_policy:
+      condition: any
+      delay: 5s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 20s
+
+  demo_api:
+    image: localhost:5000/api:v1
+    networks:
+      - app-net
+    environment:
+      APP_VERSION: v1
+      ConnectionStrings__Postgres: "Host=postgres;Database=demo;Username=postgres;Password=postgres"
+    replicas: 3
+    update_config:
+      parallelism: 1
+      delay: 5s
+      order: start-first
+      failure_action: pause
+    restart_policy:
+      condition: any
+      delay: 5s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 20s
+
+networks:
+  app-net:
+    external: true
