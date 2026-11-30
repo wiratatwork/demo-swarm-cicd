@@ -60,7 +60,7 @@ pipeline {
           } else {
             sh """
               set -e
-              docker -H ${HOST} service update --image localhost:5000/api:${env.SHA}-${env.VERSION} demo_api
+              docker -H ${HOST} service update --env-add APP_VERSION=${env.VERSION} --image localhost:5000/api:${env.SHA}-${env.VERSION} demo_api
               docker -H ${HOST} service update --image localhost:5000/web:${env.SHA}-${env.VERSION} demo_web
             """
           }
