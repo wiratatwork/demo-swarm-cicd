@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   demo_web:
     image: localhost:5000/web:v1
