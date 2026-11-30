@@ -42,8 +42,8 @@ pipeline {
       steps {
         sh """
           set -e
-          docker -H ${DIND} run --rm -v /repo/app/backend:/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test backend.slnx
-          docker -H ${DIND} run --rm -v /repo/app/frontend:/src -w /src node:22-alpine sh -c 'npm ci && npx ng build --configuration production'
+          docker -H ${DIND} run --rm -v /repo/app/backend:/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 sh -c 'rm -rf bin obj tests/backend.Tests/bin tests/backend.Tests/obj && dotnet test backend.slnx'
+          docker -H ${DIND} run --rm -v /repo/app/frontend:/src -w /src node:22-alpine sh -c 'rm -rf dist && npm ci && npx ng build --configuration production'
         """
       }
     }
