@@ -1,5 +1,5 @@
 services:
-  demo_web:
+  web:
     image: localhost:5000/web:v1
     ports:
       - "8080:80"
@@ -23,7 +23,7 @@ services:
         condition: any
         delay: 5s
 
-  demo_api:
+  api:
     image: localhost:5000/api:v1
     networks:
       - app-net
